@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Favor B&amp;B Staff</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.6 system-ui,sans-serif;color:#1f1d1b;background:linear-gradient(#1f1d1b99,#1f1d1b99),url('hero.jpg') center/cover fixed}
+header{display:flex;justify-content:space-between;align-items:center;background:#1f1d1b;color:#fff;padding:14px 5%}
+main{padding:20px 5%;color:#fff}
+input,button{font:inherit;padding:9px 14px}
+button{background:#a8823f;color:#fff;border:0;cursor:pointer;margin:3px}
+.card{background:#fff;color:#1f1d1b;border-left:6px solid #a8823f;padding:14px 18px;margin-bottom:12px}
+#login{max-width:320px;margin:60px auto;display:grid;gap:12px;background:#fff;padding:26px;border-radius:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>Favor B&amp;B Staff</b><span id="who"></span></header>
+<form id="login">
+  <input id="user" placeholder="Username" required>
+  <input id="pin" type="password" placeholder="Password" required>
+  <button>Log in</button>
+  <p id="error"></p>
+</form>
+<main id="app" hidden>
+  <h2>Bookings</h2><div id="list"></div>
+  <h2>Room cleaning</h2><div id="rooms"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const load = (key, start) => JSON.parse(localStorage.getItem(key)) || start;
+const save = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+const safe = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+let me = '';
+
+// Demo staff account
+if (!localStorage.getItem('fb_staff')) save('fb_staff', [{ user: 'mary', pin: '1234' }]);
+
+// Keeps a record for the manager
+const log = action => save('fb_log', [...load('fb_log', []), { who: me, action, time: new Date().toLocaleString() }]);
+
+$('login').onsubmit = e => {
+  e.preventDefault();
+  const user = $('user').value.trim().toLowerCase();
+  if (!load('fb_staff', []).some(s => s.user === user && s.pin === $('pin').value))
+    return $('error').textContent = `Wrong username or password (${load('fb_staff', []).length} staff accounts found)`;
+  me = user;
+  $('login').hidden = true;
+  $('app').hidden = false;
+  log('Logged in');
+
+  // Attendance
+  const id = Date.now();
+  save('fb_attendance', [...load('fb_attendance', []), { id, who: me, in: new Date().toLocaleString(), out: '' }]);
+  $('who').innerHTML = `${safe(me)} <button id="logout">Log out</button>`;
+  $('logout').onclick = () => {
+    const all = load('fb_attendance', []);
+    all.find(a => a.id === id).out = new Date().toLocaleString();
+    save('fb_attendance', all);
+    log('Logged out');
+    location.reload();
+  };
+  show();
+};
+
+function show() {
+  const next = { Received: ['Confirmed', 'Declined'], Confirmed: ['Checked in'], 'Checked in': ['Checked out'] };
+  $('list').innerHTML = load('fb_bookings', []).reverse().map(b => `
+    <div class="card"><b>${safe(b.ref)} · ${safe(b.name)}</b> (${safe(b.phone)})<br>
+    ${safe(b.room)}${b.roomNo ? `, Room ${b.roomNo}` : ''}, ${b.from} to ${b.to}<br>
+    KSh ${b.total.toLocaleString()} · ${b.paid ? 'Paid' : 'Not paid'} · <b>${b.status}</b><br>
+    ${(next[b.status] || []).map(s => `<button data-ref="${b.ref}" data-set="${s}">${s}</button>`).join('')}
+    ${b.paid || b.status === 'Declined' ? '' : `<button data-ref="${b.ref}" data-set="Paid">Mark paid</button>`}
+    </div>`).join('') || '<p>No bookings yet.</p>';
+
+  const rooms = load('fb_rooms', {});
+  $('rooms').innerHTML = [1, 2, 3, 4, 5, 6].map(n =>
+    `<button data-room="${n}">Room ${n}: ${rooms[n] ? 'Needs cleaning' : 'Clean'}</button>`).join('');
+}
+
+$('app').onclick = e => {
+  const { ref, set, room } = e.target.dataset;
+  if (ref) {
+    const all = load('fb_bookings', []);
+    const b = all.find(x => x.ref === ref);
+    if (set === 'Checked in') {
+      const types = { 'Classic Room': ['1', '2'], 'Deluxe Room': ['3', '4'], 'Family Suite': ['5', '6'] };
+      const free = types[b.room].filter(n => !load('fb_rooms', {})[n] && !all.some(x => x.roomNo === n && x.status === 'Checked in'));
+      if (!free.length) return alert('No clean, free room of this type');
+      b.roomNo = free[0];
+      b.givenBy = me;
+      alert(`Give Room ${b.roomNo}`);
+      log(`Gave Room ${b.roomNo} to ${b.name}`);
+    }
+    if (set === 'Checked out' && b.roomNo) save('fb_rooms', { ...load('fb_rooms', {}), [b.roomNo]: true });
+    if (set === 'Paid') b.paid = true; else b.status = set;
+    save('fb_bookings', all);
+    log(`${ref}: ${set}`);
+  } else if (room) {
+    const rooms = load('fb_rooms', {});
+    rooms[room] = !rooms[room];
+    save('fb_rooms', rooms);
+    log(`Room ${room}: ${rooms[room] ? 'needs cleaning' : 'clean'}`);
+  } else return;
+  show();
+};
+
+addEventListener('storage', () => { if (me) show(); });
+</script>
+</body>
+</html>

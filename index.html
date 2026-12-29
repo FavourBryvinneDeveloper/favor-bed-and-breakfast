@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Favor B&amp;B</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f8f5ef;--char:#1f1d1b;--brass:#a8823f;--line:#ddd3c1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:300 17px/1.7 Jost,sans-serif;background:var(--ivory);color:var(--char)}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.1}
+h2{font-size:clamp(2.2rem,4vw,3.2rem);text-align:center;margin-bottom:40px}
+h3{font-size:1.7rem}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;object-fit:cover;background:#d9cfbd}
+nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 5%;background:var(--char);color:var(--ivory)}
+nav b{font:600 1.7rem 'Cormorant Garamond',serif}
+nav a{margin-left:18px}
+.btn{display:inline-block;background:var(--brass);color:#fff;border:0;padding:12px 26px;font:400 1rem Jost,sans-serif;cursor:pointer;margin:4px}
+input,select{padding:10px;border:1px solid var(--line);font:inherit}
+.hero{position:relative;container-type:inline-size;background:var(--char)}
+.hero video{display:block;width:100%;height:auto}
+.welcome{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:0 6%;text-shadow:0 2px 10px #000b;pointer-events:none}
+.welcome .big{font:500 7cqw/1.1 'Cormorant Garamond',serif;margin-bottom:1cqw}
+.welcome .small{font-size:max(12px,1.8cqw)}
+.book{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:end;width:min(980px,92%);margin:20px auto 0;background:#fff;padding:22px;box-shadow:0 14px 40px #0002}
+.book label{flex:1 1 160px;font-weight:500}
+.book input,.book select{display:block;width:100%}
+.center{text-align:center;margin:18px}
+section{padding:90px 6%;scroll-margin-top:60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:32px}
+.room img{aspect-ratio:4/5;margin-bottom:16px}
+.price{color:var(--brass);font-weight:500}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:50px;align-items:center}
+.split img{aspect-ratio:4/3}
+.dark{background:var(--char);color:var(--ivory)}
+.gallery img{aspect-ratio:1;cursor:zoom-in}
+dialog{margin:auto;border:0;background:none;max-width:92vw}
+#zoom img{max-height:88vh}
+#pay{width:380px;background:#fff;padding:26px;text-align:center;border-radius:8px}
+#pay input{width:100%;margin:8px 0}
+dialog::backdrop{background:#000c}
+blockquote{text-align:center;font:500 1.6rem 'Cormorant Garamond',serif}
+iframe{width:100%;height:340px;border:0}
+footer{background:var(--char);color:var(--ivory);text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<nav>
+  <b>Favor</b>
+  <div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a><a href="careers.html">Careers</a><a class="btn" href="#book">Reserve</a></div>
+</nav>
+
+<header class="hero">
+  <video src="hero.mp4" poster="hero.jpg" autoplay muted loop playsinline></video>
+  <div class="welcome">
+    <p class="big">Arrive as a guest.<br>Feel at home.</p>
+    <p class="small">Elegant rooms and a fresh breakfast in Eldoret.</p>
+  </div>
+</header>
+
+<form class="book" id="book">
+  <label>Room<select id="room"><option value="3500">Classic Room</option><option value="5000">Deluxe Room</option><option value="8000">Family Suite</option></select></label>
+  <label>Check in<input type="date" id="in" required></label>
+  <label>Check out<input type="date" id="out" required></label>
+  <label>Your name<input id="gname" required></label>
+  <label>Phone<input id="gphone" type="tel" placeholder="07..." required></label>
+  <button class="btn" id="go">Request booking</button>
+</form>
+<p class="center" id="status"></p>
+<p class="center"><input id="ref" placeholder="Booking number"> <button class="btn" id="track">Track booking</button></p>
+<dialog id="pay"></dialog>
+
+<section id="rooms">
+  <h2>Rooms &amp; Suites</h2>
+  <div class="grid">
+    <article class="room"><img src="classic.jpg" alt="Classic Room"><h3>Classic Room</h3><p>Queen bed, work desk, hot shower, Wi-Fi.</p><p class="price">KSh 3,500 per night</p></article>
+    <article class="room"><img src="deluxe.jpg" alt="Deluxe Room"><h3>Deluxe Room</h3><p>King bed, balcony, smart TV, Wi-Fi.</p><p class="price">KSh 5,000 per night</p></article>
+    <article class="room"><img src="suite.jpg" alt="Family Suite"><h3>Family Suite</h3><p>Two bedrooms and a lounge for four.</p><p class="price">KSh 8,000 per night</p></article>
+  </div>
+</section>
+
+<section class="dark split" id="dining">
+  <img src="dining.jpg" alt="Guests being served breakfast">
+  <div><h2>Breakfast, served to you</h2><p>From 6:30 to 10:00: Kenyan tea and coffee, eggs your way, chapati, mandazi and fresh fruit. Lunch and dinner on request.</p></div>
+</section>
+
+<section id="gallery">
+  <h2>Gallery</h2>
+  <div class="grid gallery">
+    <img src="reception.jpg" alt="Reception"><img src="garden.jpg" alt="Garden"><img src="bathroom.jpg" alt="Bathroom">
+    <img src="lounge.jpg" alt="Lounge"><img src="food.jpg" alt="Breakfast table"><img src="parking.jpg" alt="Parking">
+  </div>
+</section>
+<dialog id="zoom"><img alt=""></dialog>
+
+<section class="split" id="about">
+  <div><h2>Our house</h2><p>Favor is a small, personal place to stay. We know our guests by name, keep the rooms spotless and have secure parking and free Wi-Fi.</p></div>
+  <img src="staff.jpg" alt="Staff welcoming a guest">
+</section>
+
+<section>
+  <h2>Guest reviews</h2>
+  <div class="grid">
+    <blockquote>“The room was quiet and spotless.”<p>Sample review</p></blockquote>
+    <blockquote>“Breakfast was worth waking up for.”<p>Sample review</p></blockquote>
+  </div>
+</section>
+
+<section class="split" id="contact">
+  <div><h2>Find us</h2><p>Eldoret, Kenya<br>Phone: 0700 000 000<br>Email: stay@example.com</p><p><a class="btn" href="https://wa.me/254700000000">WhatsApp us</a></p></div>
+  <iframe title="Map" loading="lazy" src="https://maps.google.com/maps?q=Eldoret&output=embed"></iframe>
+</section>
+
+<footer>Favor B&amp;B</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const load = () => JSON.parse(localStorage.getItem('fb_bookings') || '[]');
+const pay = $('pay');
+let booking;
+
+// Prices set by the manager
+const prices = JSON.parse(localStorage.getItem('fb_prices'));
+if (prices) prices.forEach((p, i) => {
+  $('room').options[i].value = p;
+  document.querySelectorAll('.price')[i].textContent = `KSh ${p.toLocaleString()} per night`;
+});
+
+const today = new Date().toLocaleDateString('en-CA');
+$('in').min = $('out').min = today;
+const nights = () => (new Date($('out').value) - new Date($('in').value)) / 86400000;
+
+$('book').addEventListener('input', () => {
+  const n = nights();
+  $('go').textContent = n > 0 ? `Book: KSh ${(n * $('room').value).toLocaleString()}` : 'Request booking';
+});
+
+function finish(method, paid) {
+  localStorage.setItem('fb_bookings', JSON.stringify([...load(), { ...booking, method, paid }]));
+  pay.innerHTML = `<h3>Thank you for choosing us!</h3>
+    <p>Your booking number is <b>${booking.ref}</b>.</p>
+    <p>${paid ? 'Payment received (demo).' : 'Please pay when you arrive.'}</p>
+    <button class="btn" id="done">Close</button>`;
+  $('done').onclick = () => pay.close();
+  $('book').reset();
+  $('go').textContent = 'Request booking';
+}
+
+$('book').onsubmit = e => {
+  e.preventDefault();
+  if (!(nights() > 0)) return $('status').textContent = 'Check out must be after check in.';
+  $('status').textContent = '';
+  booking = {
+    ref: 'FB' + Date.now().toString().slice(-6),
+    name: $('gname').value, phone: $('gphone').value,
+    room: $('room').selectedOptions[0].text,
+    from: $('in').value, to: $('out').value,
+    total: nights() * $('room').value,
+    status: 'Received'
+  };
+  pay.innerHTML = `<h3>Pay with M-Pesa</h3>
+    <p><b>KSh ${booking.total.toLocaleString()}</b><br><small>Demo only. No money moves.</small></p>
+    <input id="mphone" type="tel" placeholder="M-Pesa number, e.g. 0712345678">
+    <p id="bad"></p>
+    <button class="btn" id="mpesa">Pay now</button>
+    <button class="btn" id="cash">Pay on arrival</button>
+    <button class="btn" id="cancel">Cancel</button>`;
+  $('mphone').value = booking.phone;
+  $('mpesa').onclick = () => {
+    if (!/^(\+?254|0)[17]\d{8}$/.test($('mphone').value.replace(/\s/g, ''))) return $('bad').textContent = 'Enter a valid phone number.';
+    pay.innerHTML = '<h3>Check your phone</h3><p>Demo: waiting for the M-Pesa PIN…</p>';
+    const waiting = setTimeout(() => finish('M-Pesa demo', true), 3500);
+    pay.onclose = () => clearTimeout(waiting);
+  };
+  $('cash').onclick = () => finish('Cash', false);
+  $('cancel').onclick = () => pay.close();
+  pay.showModal();
+};
+
+$('track').onclick = () => {
+  const found = load().find(b => b.ref === $('ref').value.trim().toUpperCase());
+  $('status').textContent = found ? `${found.ref}: ${found.status}` : 'Booking not found.';
+};
+
+document.querySelectorAll('.gallery img').forEach(img => img.onclick = () => {
+  $('zoom').firstElementChild.src = img.src;
+  $('zoom').showModal();
+});
+$('zoom').onclick = () => $('zoom').close();
+</script>
+</body>
+</html>

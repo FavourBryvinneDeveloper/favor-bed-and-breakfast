@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Careers | Favor B&amp;B</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.6 system-ui,sans-serif;color:#1f1d1b;background:linear-gradient(#1f1d1b66,#1f1d1b66),url('hero.jpg') center/cover fixed}
+header{background:#1f1d1b;padding:14px 5%}
+header a{color:#f2c75c;text-decoration:none;font:600 1.3rem Georgia,serif}
+main{max-width:760px;margin:auto;padding:20px}
+.card{background:#fff;border-top:5px solid #a8823f;border-radius:8px;padding:18px;margin-bottom:14px}
+h1{color:#fff;text-shadow:0 2px 8px #000}
+.job{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e5ddcd;padding:10px 0}
+form{display:grid;gap:12px}
+input,select,button{font:inherit;padding:10px}
+button{background:#a8823f;color:#fff;border:0;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><a href="index.html">Favor B&amp;B</a></header>
+<main>
+<h1>Join our team</h1>
+<p class="card">Location: Eldoret, Kenya</p>
+<div class="card"><h2>Open positions</h2><div id="list"></div></div>
+<form class="card" id="apply">
+  <h2>Send your application</h2>
+  <select id="role"></select>
+  <input id="name" placeholder="Full name" required>
+  <input id="phone" type="tel" placeholder="Phone number" required>
+  <button>Send application</button>
+  <p id="note"></p>
+</form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+// Change the jobs and numbers here
+const jobs = [
+  { title: 'Receptionist', needed: 1, about: 'Welcomes guests and handles bookings.' },
+  { title: 'Cleaner', needed: 2, about: 'Keeps rooms and shared areas spotless.' },
+  { title: 'Cook', needed: 1, about: 'Prepares breakfast and meals.' },
+  { title: 'Waiter or waitress', needed: 2, about: 'Serves guests in the dining area.' }
+];
+
+$('list').innerHTML = jobs.map(j =>
+  `<div class="job"><div><b>${j.title}</b> (${j.needed} required)<br>${j.about}</div><button data-job="${j.title}">Apply</button></div>`).join('');
+$('role').innerHTML = jobs.map(j => `<option>${j.title}</option>`).join('');
+
+$('list').onclick = e => {
+  if (!e.target.dataset.job) return;
+  $('role').value = e.target.dataset.job;
+  $('apply').scrollIntoView({ behavior: 'smooth' });
+  $('name').focus({ preventScroll: true });
+};
+
+$('apply').onsubmit = e => {
+  e.preventDefault();
+  const sent = JSON.parse(localStorage.getItem('fb_jobs') || '[]');
+  sent.push({ name: $('name').value, phone: $('phone').value, role: $('role').value });
+  localStorage.setItem('fb_jobs', JSON.stringify(sent));
+  $('apply').reset();
+  $('note').textContent = 'Thank you for applying. We will contact you.';
+};
+</script>
+</body>
+</html>
